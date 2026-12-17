@@ -248,8 +248,6 @@ footer { display: flex; align-items: center; gap: 42px; padding: 38px clamp(22px
 footer p { margin: 0; font-size: 10px; }
 .footer-meta { margin-left: auto; color: #8ea098; }
 
-.reveal { opacity: 0; transform: translateY(17px); transition: opacity .72s ease, transform .72s ease; }
-.reveal.is-visible { opacity: 1; transform: none; }
 
 @media (max-width: 1050px) {
   .site-nav { gap: 18px; }
@@ -310,3 +308,47 @@ footer p { margin: 0; font-size: 10px; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+[hidden] { display: none !important; }
+.hero h1 { font-size: clamp(52px, 6.65vw, 108px); line-height: .99; }
+.hero h1 em, .fit h2 em { color: #a34627; }
+.price { margin: 6px 0; color: var(--forest); }
+.pilot-note, .form-note, .trip-check small { font-size: 14px; line-height: 1.5; }
+.pilot-note, .form-note { color: #49564f; }
+.trip-check small { color: #dce5d8; }
+.hero-caption { bottom: 40px; }
+.hero-actions { margin-top: 12px; flex-wrap: wrap; }
+.trust-list { margin-top: 30px; font-size: 10px; }
+.sample { margin: 26px 0 0; max-width: 46ch; color: #47574e; font-size: 18px; }
+.scope { color: #dce5d8; margin: 24px 0 0; max-width: 80ch; }
+.button-warm { background: #a84322; }
+.inquiry-form label > span, .direct-contact small { font-size: 11px; }
+.inquiry > *, .inquiry-form *, .inquiry-result { min-width: 0; }
+.inquiry-result pre { overflow-wrap: anywhere; font-size: 15px; }
+.inquiry-result { scroll-margin-top: 80px; }
+.inquiry-form :focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+.options { padding-bottom: 35px; }
+@media (max-width: 860px) {
+  .hero-copy { min-height: 0; padding: 48px 7vw 42px; }
+  .hero-image { min-height: 0; height: min(90vw, 520px); }
+  .hero-caption { left: 7vw; bottom: 20px; }
+  .hero h1 { font-size: clamp(46px, 12.5vw, 80px); }
+  .hero-image img { object-position: center 35%; }
+  .inquiry { gap: 26px; }
+  .section-pad { padding-block: 54px; }
+  .inquiry-form, .inquiry-result { padding: 20px; }
+  .hero-actions { flex-direction: row; align-items: center; gap: 15px; }
+  .fit-list li { grid-template-columns: 25px 1fr; }
+  h2, h3 { overflow-wrap: anywhere; }
+}
+.hero-image img { position: absolute; inset: 0; }
+@media (min-width: 861px) {
+  .hero-copy { padding-block: clamp(52px, 6vh, 94px); }
+}
+@media (max-width: 580px) {
+  .price strong { display: block; }
+  .price { font-size: 15px; }
+  .hero-copy { padding-block: 34px; }
+  .hero-copy .trust-list { display: none; }
+}
+.price span { display: block; }

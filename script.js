@@ -11,17 +11,6 @@ nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () =
   menu?.setAttribute('aria-expanded', 'false');
 }));
 
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
-
 const form = document.querySelector('[data-form]');
 const result = document.querySelector('[data-result]');
 const output = document.querySelector('[data-output]');
@@ -29,39 +18,83 @@ const copy = document.querySelector('[data-copy]');
 const emailSend = document.querySelector('[data-email-send]');
 const whatsappSend = document.querySelector('[data-whatsapp-send]');
 
-form?.addEventListener('submit', (event) => {
+const { interest, plan, dates, travellers, message } = form.elements;
+const sources = ['reddit', 'facebook', 'tripadvisor', 'instagram', 'youtube', 'tiktok'];
+const tag = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+let host = '';
+if (document.referrer) {
+  try { host = new URL(document.referrer).hostname; } catch {}
+}
+const ref = sources.find(name => host === name + '.com' || host.endsWith('.' + name + '.com'));
+const source = sources.includes(tag) ? tag : ref;
+const originLine = source ? 'Website via ' + source : 'Website';
+const whatsapp = 'https://wa.me/8618980723020?text=';
+const email = 'mailto:heresjiani@gmail.com?subject=';
+const direct = document.querySelectorAll('.direct-contact a');
+const intro = 'Hi Jiani! I found you through your website' + (source ? ' via ' + source : '') + '.';
+direct[0].href = whatsapp + encodeURIComponent(intro);
+direct[1].href = email + encodeURIComponent('Chengdu enquiry · ' + originLine);
+
+function syncForm() {
+  const check = interest.value === 'check';
+  document.querySelector('[data-plan]').hidden = !check;
+  plan.required = check;
+  plan.disabled = !check;
+  plan.setCustomValidity('');
+  result.hidden = true;
+}
+document.querySelectorAll('a[href="#inquiry"]').forEach(link => {
+  link.addEventListener('click', () => {
+    const kind = link.dataset.kind || 'check';
+    if (interest.value !== kind) {
+      interest.value = kind;
+      syncForm();
+    }
+  });
+});
+interest.addEventListener('change', syncForm);
+form.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  result.hidden = true;
+});
+syncForm();
+form.hidden = false;
+form.addEventListener('submit', event => {
   event.preventDefault();
-  const data = new FormData(form);
-  const message = `Hi Jiani, my name is ${data.get('name')}.
-
-I would like help with: ${data.get('interest')}
-Travel dates: ${data.get('dates') || 'Not fixed yet'}
-Travellers: ${data.get('travellers') || 'Not decided'}
-Time in Chengdu: ${data.get('duration') || 'Not decided'}
-Already booked: ${data.get('booked') || 'Nothing yet / not specified'}
-Budget or preferences: ${data.get('budget') || 'Not specified'}
-
-My biggest question:
-${data.get('message')}`;
-  output.textContent = message;
-  emailSend.href = `mailto:heresjiani@gmail.com?subject=${encodeURIComponent(`Chengdu trip inquiry from ${data.get('name')}`)}&body=${encodeURIComponent(message)}`;
-  whatsappSend.href = `https://wa.me/8618980723020?text=${encodeURIComponent(message)}`;
+  for (const field of [dates, travellers, plan, message]) {
+    if (field.required && !field.value.trim()) {
+      field.setCustomValidity('Please add a few details.');
+      field.reportValidity();
+      return;
+    }
+  }
+  const topic = interest.selectedOptions[0].text;
+  const draft = [
+    'Hi Jiani! I’m interested in ' + topic + '.',
+    'Chengdu dates: ' + dates.value.trim(),
+    'Group size: ' + travellers.value.trim(),
+    ...(plan.disabled ? [] : ['My rough plan: ' + plan.value.trim()]),
+    'My question: ' + message.value.trim(),
+    '', 'Source: ' + originLine
+  ].join('\n');
+  output.textContent = draft;
+  emailSend.href = email + encodeURIComponent('Chengdu enquiry · ' + topic) + '&body=' + encodeURIComponent(draft);
+  whatsappSend.href = whatsapp + encodeURIComponent(draft);
   result.hidden = false;
-  result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  result.focus({preventScroll:true});
+  result.scrollIntoView({block:'center'});
 });
 
-
-copy?.addEventListener('click', async () => {
+copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(output.textContent);
+    copy.textContent = 'Copied ✓';
   } catch {
     const range = document.createRange();
     range.selectNodeContents(output);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    copy.textContent = 'Selected · Copy manually';
   }
-  const old = copy.textContent;
-  copy.textContent = 'Copied ✓';
-  setTimeout(() => { copy.textContent = old; }, 1800);
+  setTimeout(() => { copy.textContent = 'Copy message'; }, 2200);
 });
